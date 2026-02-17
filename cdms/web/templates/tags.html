@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Tags - CDMS{% endblock %}
+{% block page_title %}Tags{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div class="card-header">
+    <h2>All Tags</h2>
+    <span class="text-muted text-sm">{{ tags|length }} tag{{ 's' if tags|length != 1 else '' }}</span>
+  </div>
+
+  {% if current_user.role != Role.VIEWER %}
+  <form method="post" action="{{ url_for('tag_new') }}" class="mb-1">
+    <div class="form-inline">
+      <div class="form-group">
+        <input type="text" name="name" placeholder="Enter tag name..." required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create
+      </button>
+    </div>
+  </form>
+  <hr class="divider">
+  {% endif %}
+
+  {% if tags %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50px;">ID</th>
+        <th>Name</th>
+        {% if current_user.role == Role.ADMIN %}
+          <th style="width:100px;">Actions</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for tag in tags %}
+      <tr>
+        <td class="text-muted">{{ tag.id }}</td>
+        <td><span class="tag-chip">{{ tag.name }}</span></td>
+        {% if current_user.role == Role.ADMIN %}
+          <td>
+            <form action="{{ url_for('tag_delete', tag_id=tag.id) }}" method="post" class="inline-form"
+                  onsubmit="return confirm('Delete tag &quot;{{ tag.name }}&quot;?');">
+              <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+            </form>
+          </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <p>No tags created yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{% if edit_user %}Edit User{% else %}New User{% endif %} - CDMS{% endblock %}
+{% block page_title %}{% if edit_user %}Edit User{% else %}Create User{% endif %}{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:{% if edit_user %}1fr 1fr{% else %}1fr{% endif %};gap:1.5rem;max-width:800px;">
+
+  <!-- Main form -->
+  <div class="card">
+    <div class="card-header">
+      <h2>{% if edit_user %}{{ edit_user.username }}{% else %}New User Account{% endif %}</h2>
+    </div>
+    <form method="post">
+      {% if not edit_user %}
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="e.g. jsmith" required>
+          <div class="form-help">3-50 characters, letters, numbers, dots, dashes, underscores.</div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Minimum 8 characters" required minlength="8">
+        </div>
+      {% endif %}
+      <div class="form-row">
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            {% for r in Role %}
+              <option value="{{ r.value }}" {% if edit_user and edit_user.role == r %}selected{% endif %}>{{ r.value | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="clearance">Clearance Level</label>
+          <select id="clearance" name="clearance" required>
+            {% for cls in Classification %}
+              <option value="{{ cls.short }}" {% if edit_user and edit_user.clearance_level == cls %}selected{% endif %}>
+                {{ cls.short }} &mdash; {{ cls.name.replace('_', ' ').title() }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ edit_user.full_name if edit_user else '' }}" placeholder="John Smith">
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ edit_user.email if edit_user else '' }}" placeholder="john@example.com">
+      </div>
+      <hr class="divider">
+      <div style="display:flex;gap:.5rem;">
+        <button type="submit" class="btn btn-primary">{% if edit_user %}Save Changes{% else %}Create User{% endif %}</button>
+        <a href="{{ url_for('users') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  {% if edit_user %}
+  <!-- Password reset -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Reset Password</h3>
+      </div>
+      <form method="post" action="{{ url_for('user_password', user_id=edit_user.id) }}">
+        <div class="form-group">
+          <label for="new_password">New Password</label>
+          <input type="password" id="new_password" name="password" placeholder="Minimum 8 characters" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-danger btn-sm">Reset Password</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Account Info</h3>
+      </div>
+      <dl class="meta-grid mb-0">
+        <dt>User ID</dt>
+        <dd>#{{ edit_user.id }}</dd>
+        <dt>Status</dt>
+        <dd>
+          {% if edit_user.is_active %}
+            <span class="status-dot status-active"></span> Active
+          {% else %}
+            <span class="status-dot status-inactive"></span> Inactive
+          {% endif %}
+        </dd>
+        <dt>Created</dt>
+        <dd class="text-sm">{{ edit_user.created_at.strftime('%b %d, %Y') }}</dd>
+        <dt>Updated</dt>
+        <dd class="text-sm">{{ edit_user.updated_at.strftime('%b %d, %Y') }}</dd>
+      </dl>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

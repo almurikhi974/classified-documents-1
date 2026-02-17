@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Users - CDMS{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('user_new') }}" class="btn btn-primary">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New User
+  </a>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2>All Users</h2>
+    <span class="text-muted text-sm">{{ users|length }} user{{ 's' if users|length != 1 else '' }}</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50px;">ID</th>
+        <th>Username</th>
+        <th>Full Name</th>
+        <th>Role</th>
+        <th>Clearance</th>
+        <th>Status</th>
+        <th style="width:180px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="text-muted">{{ u.id }}</td>
+        <td class="fw-600">{{ u.username }}</td>
+        <td>{{ u.full_name or '<span class="text-muted">&mdash;</span>'|safe }}</td>
+        <td><span class="role-badge role-{{ u.role.value }}">{{ u.role.value }}</span></td>
+        <td><span class="badge badge-{{ u.clearance_level.short }}">{{ u.clearance_level.short }}</span></td>
+        <td>
+          {% if u.is_active %}
+            <span class="status-dot status-active"></span><span class="text-sm">Active</span>
+          {% else %}
+            <span class="status-dot status-inactive"></span><span class="text-sm text-muted">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:.35rem;">
+            <a href="{{ url_for('user_edit', user_id=u.id) }}" class="btn btn-outline btn-xs">Edit</a>
+            {% if u.is_active %}
+              <form action="{{ url_for('user_deactivate', user_id=u.id) }}" method="post" class="inline-form"
+                    onsubmit="return confirm('Deactivate user {{ u.username }}?');">
+                <button type="submit" class="btn btn-danger btn-xs">Deactivate</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

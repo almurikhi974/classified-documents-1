@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if doc %}Edit Document{% else %}New Document{% endif %} - CDMS{% endblock %}
+{% block page_title %}{% if doc %}Edit Document{% else %}New Document{% endif %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;">
+  <div class="card-header">
+    <h2>{% if doc %}Edit "{{ doc.title }}"{% else %}Create a New Document{% endif %}</h2>
+  </div>
+  <form method="post">
+    <div class="form-row">
+      <div class="form-group" style="flex:2;">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" value="{{ doc.title if doc else '' }}" placeholder="Document title" required>
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label for="classification">Classification</label>
+        <select id="classification" name="classification" required>
+          {% for cls in Classification %}
+            <option value="{{ cls.short }}" {% if doc and doc.classification == cls %}selected{% endif %}>
+              {{ cls.short }} &mdash; {{ cls.name.replace('_', ' ').title() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3" placeholder="Brief summary of the document...">{{ doc.description if doc else '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label for="content">Content</label>
+      <textarea id="content" name="content" rows="10" placeholder="Full document content..." style="font-family: 'SF Mono', 'Fira Code', monospace; font-size:.85rem;">{{ doc.content if doc else '' }}</textarea>
+    </div>
+    <hr class="divider">
+    <div style="display:flex;gap:.5rem;">
+      <button type="submit" class="btn btn-primary">
+        {% if doc %}Save Changes{% else %}Create Document{% endif %}
+      </button>
+      {% if doc %}
+        <a href="{{ url_for('document_detail', doc_id=doc.id) }}" class="btn btn-outline">Cancel</a>
+      {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

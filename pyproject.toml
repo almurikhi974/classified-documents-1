@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cdms"
+version = "1.0.0"
+description = "Classified Documents Management System"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "bcrypt>=4.0",
+    "cryptography>=41.0",
+    "rich>=13.0",
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+cdms = "cdms.cli.main:cli"
+
+[tool.setuptools.packages.find]
+include = ["cdms*"]

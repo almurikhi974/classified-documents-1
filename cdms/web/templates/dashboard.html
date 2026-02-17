@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CDMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_actions %}
+  {% if current_user.role != Role.VIEWER %}
+    <a href="{{ url_for('document_new') }}" class="btn btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Document
+    </a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Documents</div>
+    <div class="stat-value">{{ docs|length }}</div>
+    <div class="stat-sub">Within your clearance</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Your Clearance</div>
+    <div class="stat-value"><span class="badge badge-{{ current_user.clearance_level.short }}" style="font-size:.85rem;padding:.3rem .75rem;">{{ current_user.clearance_level.short }}</span></div>
+    <div class="stat-sub">{{ current_user.clearance_level.name.replace('_', ' ').title() }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Your Role</div>
+    <div class="stat-value" style="font-size:1.5rem;">{{ current_user.role.value | capitalize }}</div>
+    <div class="stat-sub">{% if current_user.role == Role.ADMIN %}Full access{% elif current_user.role == Role.ANALYST %}Read &amp; write{% else %}Read only{% endif %}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Available Tags</div>
+    <div class="stat-value">{{ tags|length }}</div>
+    <div class="stat-sub">For classification</div>
+  </div>
+</div>
+
+<!-- Document list -->
+<div class="card">
+  <div class="card-header">
+    <h2>Documents</h2>
+    {% if query or tag %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-sm">Clear Filters</a>
+    {% endif %}
+  </div>
+
+  <form method="get" action="{{ url_for('dashboard') }}">
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" name="q" value="{{ query }}" placeholder="Search documents by title, description, or content...">
+      <select name="tag">
+        <option value="">All tags</option>
+        {% for t in tags %}
+          <option value="{{ t.name }}" {% if tag == t.name %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </div>
+  </form>
+
+  {% if docs %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:50px;">ID</th>
+        <th style="width:80px;">Level</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>File</th>
+        <th style="width:140px;">Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs %}
+      <tr>
+        <td class="text-muted">{{ doc.id }}</td>
+        <td><span class="badge badge-{{ doc.classification.short }}">{{ doc.classification.short }}</span></td>
+        <td><a href="{{ url_for('document_detail', doc_id=doc.id) }}" class="table-link">{{ doc.title }}</a></td>
+        <td class="text-secondary text-sm" style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ doc.description or '-' }}</td>
+        <td>
+          {% if doc.file_path %}
+            <span class="text-sm">{{ doc.original_filename }}</span>
+          {% else %}
+            <span class="text-muted">&mdash;</span>
+          {% endif %}
+        </td>
+        <td class="text-muted text-sm">{{ doc.updated_at.strftime('%b %d, %Y %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <p>{% if query %}No documents match your search.{% else %}No documents yet.{% endif %}</p>
+      {% if current_user.role != Role.VIEWER %}
+        <a href="{{ url_for('document_new') }}" class="btn btn-primary">Create Your First Document</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

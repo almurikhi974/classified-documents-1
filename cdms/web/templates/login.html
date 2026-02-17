@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign In - CDMS{% endblock %}
+{% block public_content %}
+<div class="login-layout">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon">CD</div>
+      <h1>Welcome to CDMS</h1>
+      <p>Classified Documents Management System</p>
+    </div>
+    <form method="post">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.65rem;">Sign In</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
